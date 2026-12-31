@@ -59,7 +59,10 @@ internal sealed class AppSettings
     public string Format { get; set; } = "PNG"; // PNG | JPG
     public string FileNamePattern { get; set; } = "EasyCapture_{yyyyMMdd}_{HHmmss}_{mode}";
     public bool CopyToClipboard { get; set; } = true;
-    public bool ShowNotification { get; set; } = true;
+    // 캡처 성공 알림(Windows 토스트)은 기본 꺼짐. 설정 체크박스로 켤 수 있다.
+    public bool ShowNotification { get; set; }
+    // 설정 마이그레이션 버전. 0 = v1.0.0 이하에서 저장된 파일(필드 없음).
+    public int SettingsVersion { get; set; }
     public bool StartWithWindows { get; set; }
     public bool AutoCheckUpdate { get; set; }
     public Dictionary<string, string> Hotkeys { get; set; } = new();
@@ -94,6 +97,7 @@ internal sealed class AppSettings
         FileNamePattern = FileNamePattern,
         CopyToClipboard = CopyToClipboard,
         ShowNotification = ShowNotification,
+        SettingsVersion = SettingsVersion,
         StartWithWindows = StartWithWindows,
         AutoCheckUpdate = AutoCheckUpdate,
         Hotkeys = new Dictionary<string, string>(Hotkeys),
@@ -109,6 +113,10 @@ internal static class SettingsStore
     public static string SettingsPath => Path.Combine(SettingsDir, "settings.json");
 
     private static readonly JsonSerializerOptions JsonOptions = new() { WriteIndented = true };
+
+    // 1: 캡처 성공 알림 기본 꺼짐 (v1.0.1). v1.0.0 설정 파일에는 이
+    // 필드가 없어 0으로 읽히고, 한 번만 알림을 끄는 마이그레이션을 한다.
+    private const int CurrentSettingsVersion = 1;
 
     public static AppSettings Load()
     {
@@ -127,6 +135,15 @@ internal static class SettingsStore
                         loaded.FileNamePattern = new AppSettings().FileNamePattern;
                     if (!string.Equals(loaded.Format, "JPG", StringComparison.OrdinalIgnoreCase))
                         loaded.Format = "PNG";
+                    if (loaded.SettingsVersion < CurrentSettingsVersion)
+                    {
+                        // v1.0.0에서는 캡처 성공 알림이 기본 켜짐이라
+                        // 저장된 설정도 켜짐일 수 있다. 한 번만 끄고,
+                        // 이후 설정에서 다시 켜면 그대로 유지된다.
+                        loaded.ShowNotification = false;
+                        loaded.SettingsVersion = CurrentSettingsVersion;
+                        try { Save(loaded); } catch { }
+                    }
                     return loaded;
                 }
             }
@@ -140,6 +157,7 @@ internal static class SettingsStore
 
     public static void Save(AppSettings settings)
     {
+        settings.SettingsVersion = CurrentSettingsVersion;
         Directory.CreateDirectory(SettingsDir);
         string tmp = SettingsPath + ".tmp";
         File.WriteAllText(tmp, JsonSerializer.Serialize(settings, JsonOptions));

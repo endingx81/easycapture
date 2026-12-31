@@ -7,9 +7,9 @@
     <ImplicitUsings>disable</ImplicitUsings>
     <AssemblyName>EasyCapture</AssemblyName>
     <RootNamespace>EasyCapture</RootNamespace>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.0.1</Version>
+    <AssemblyVersion>1.0.1.0</AssemblyVersion>
+    <FileVersion>1.0.1.0</FileVersion>
     <Product>EasyCapture</Product>
     <Company>ai-open.kr</Company>
     <Description>단축키로 화면을 캡처해 지정 폴더에 저장하는 트레이 프로그램</Description>

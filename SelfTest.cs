@@ -46,7 +46,8 @@ internal static class SelfTest
                 && back.HotkeyFor(CaptureMode.Region) == "Ctrl+Shift+F9"
                 && back.HotkeyFor(CaptureMode.FullScreen) == "Ctrl+Alt+1"
                 && back.GetDefaultMode() == CaptureMode.Region
-                && back.DefaultHotkey == "PrintScreen");
+                && back.DefaultHotkey == "PrintScreen"
+                && !new AppSettings().ShowNotification);
         }
         catch (Exception ex) { Check("settings-roundtrip", false, ex.Message); }
 

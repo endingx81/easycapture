@@ -15,6 +15,23 @@ internal static class Program
     [STAThread]
     private static int Main(string[] args)
     {
+        // 설치기(easyinstall)가 설치 막바지에 "--register"로, 제거기가
+        // "--unregister"로 이 exe를 백그라운드 실행한다. 여기서 처리하지
+        // 않으면 일반 실행으로 떨어져 설치 완료 전에 설정 창·트레이가
+        // 먼저 뜬다. 창 없이 등록 상태만 맞추고 즉시 종료한다.
+        // (단일 인스턴스 뮤텍스보다 먼저 처리해야 실행 중인 인스턴스에
+        //  "설정 창 열기" 신호도 보내지 않는다.)
+        if (args.Any(a => a.Equals("--register", StringComparison.OrdinalIgnoreCase)))
+        {
+            StartupRegistration.RefreshIfRegistered();
+            return 0;
+        }
+        if (args.Any(a => a.Equals("--unregister", StringComparison.OrdinalIgnoreCase)))
+        {
+            try { StartupRegistration.Set(false); } catch { }
+            return 0;
+        }
+
         Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
         Application.EnableVisualStyles();
         Application.SetCompatibleTextRenderingDefault(false);
