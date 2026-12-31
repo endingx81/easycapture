@@ -1,0 +1,16 @@
+# .NET
+bin/
+obj/
+publish/
+*.user
+.vs/
+
+# 배포 산출물 (GitHub Release / programs에 올림)
+dist/*.exe
+dist/*.zip
+*_Setup.exe
+*_Setup.zip
+
+# OS
+Thumbs.db
+Desktop.ini
