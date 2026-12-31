@@ -1,6 +1,6 @@
 # EasyCapture 빌드 + dist 패키징 (Setup.exe + Setup.zip)
-# 사용: .\build.ps1 [-Version 1.0.1]
-param([string]$Version = '1.0.1')
+# 사용: .\build.ps1 [-Version 1.0.2]
+param([string]$Version = '1.0.2')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path
@@ -20,5 +20,5 @@ if (-not (Test-Path $exe)) { throw "publish output missing: $exe" }
 Write-Host "[build] $exe $((Get-Item $exe).Length) bytes"
 
 & 'D:\coding\visualstudio\package_dist.ps1' -InputPath $exe -Name 'EasyCapture' `
-    -Version $Version -MainExe 'EasyCapture.exe' -ProjectDir $root -Scope user
+    -Version $Version -MainExe 'EasyCapture.exe' -ProjectDir $root -Scope user -Register
 if ($LASTEXITCODE -ne 0) { throw 'package_dist failed' }

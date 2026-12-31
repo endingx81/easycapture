@@ -17,7 +17,7 @@ internal static class Updater
     private const string VersionsUrl = "https://ai-open.kr/programs/versions.json";
 
     public static string CurrentVersion =>
-        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.1";
+        Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "1.0.2";
 
     public static async Task CheckAsync(bool manual)
     {
