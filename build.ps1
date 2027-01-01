@@ -1,6 +1,6 @@
 # EasyCapture 빌드 + dist 패키징 (Setup.exe + Setup.zip)
-# 사용: .\build.ps1 [-Version 1.0.5]
-param([string]$Version = '1.0.5')
+# 사용: .\build.ps1 [-Version 1.0.6]
+param([string]$Version = '1.0.6')
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $root = Split-Path -Parent $MyInvocation.MyCommand.Path

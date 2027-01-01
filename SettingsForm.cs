@@ -135,13 +135,24 @@ internal sealed class BlueCheckBox : CheckBox
             g.DrawRectangle(pen, boxRect);
         if (Checked)
         {
-            using var checkPen = new Pen(Color.White, 2f);
-            g.DrawLines(checkPen, new[]
+            // 체크 모양은 손으로 선을 긋지 않고 윈도우 기본 글리프
+            // (Segoe MDL2 Assets CheckMark U+E73E)를 쓴다.
+            g.TextRenderingHint =
+                System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+            using var glyphFont = new Font("Segoe MDL2 Assets",
+                box * 72f / g.DpiY, FontStyle.Regular, GraphicsUnit.Point);
+            using var glyphBrush = new SolidBrush(Color.White);
+            using var glyphFormat = new StringFormat
             {
-                new PointF(4.5f, boxY + 8.5f),
-                new PointF(7.5f, boxY + 11.5f),
-                new PointF(12.5f, boxY + 4.5f),
-            });
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center,
+            };
+            string glyph = CheckState == CheckState.Indeterminate
+                ? "\uE73C" : "\uE73E";
+            g.DrawString(glyph, glyphFont, glyphBrush,
+                new RectangleF(boxRect.X, boxRect.Y,
+                               boxRect.Width + 1, boxRect.Height + 1),
+                glyphFormat);
         }
         var textRect = new Rectangle(box + 8, 0, Math.Max(0, Width - box - 8), Height);
         TextRenderer.DrawText(g, Text, Font, textRect,
