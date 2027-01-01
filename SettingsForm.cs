@@ -11,9 +11,9 @@ namespace EasyCapture;
 // tailremote 패널 스타일: 밝은 배경, 둥근 카드, 파란 주요 버튼 (2027-01-01 사용자 지시)
 internal static class PanelTheme
 {
-    public static readonly Color Bg = Color.FromArgb(0xFA, 0xFA, 0xFC);
+    public static readonly Color Bg = Color.White;
     public static readonly Color Card = Color.White;
-    public static readonly Color Border = Color.FromArgb(0xE8, 0xEA, 0xEE);
+    public static readonly Color Border = Color.FromArgb(0xDD, 0xE1, 0xE8);
     public static readonly Color Text = Color.FromArgb(0x18, 0x1B, 0x21);
     public static readonly Color Muted = Color.FromArgb(0x70, 0x76, 0x81);
     public static readonly Color Accent = Color.FromArgb(0x34, 0x7C, 0xF3);
@@ -22,9 +22,9 @@ internal static class PanelTheme
     public static readonly Color Tint = Color.FromArgb(0xEC, 0xF3, 0xFF);
     public const int Radius = 14;
 
-    public static GraphicsPath Rounded(Rectangle r, int radius)
+    public static GraphicsPath Rounded(RectangleF r, float radius)
     {
-        int d = radius * 2;
+        float d = radius * 2;
         var p = new GraphicsPath();
         p.AddArc(r.X, r.Y, d, d, 180, 90);
         p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
@@ -44,9 +44,11 @@ internal sealed class CardPanel : Panel
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        var rect = new Rectangle(1, 1, Width - 3, Height - 4);
-        using (var shadowPath = PanelTheme.Rounded(new Rectangle(rect.X, rect.Y + 2, rect.Width, rect.Height), PanelTheme.Radius))
+        e.Graphics.SmoothingMode = SmoothingMode.HighQuality;
+        e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+        e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
+        var rect = new RectangleF(1.5f, 1.5f, Width - 3.5f, Height - 5f);
+        using (var shadowPath = PanelTheme.Rounded(new RectangleF(rect.X, rect.Y + 2, rect.Width, rect.Height), PanelTheme.Radius))
         using (var shadow = new SolidBrush(Color.FromArgb(18, 24, 27, 33)))
             e.Graphics.FillPath(shadow, shadowPath);
         using (var path = PanelTheme.Rounded(rect, PanelTheme.Radius))
@@ -77,9 +79,11 @@ internal sealed class RoundedButton : Button
     protected override void OnPaint(PaintEventArgs pevent)
     {
         var g = pevent.Graphics;
-        g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Parent?.BackColor ?? PanelTheme.Bg);
-        var rect = new Rectangle(1, 1, Width - 2, Height - 2);
+        g.SmoothingMode = SmoothingMode.HighQuality;
+        g.PixelOffsetMode = PixelOffsetMode.Half;
+        g.CompositingQuality = CompositingQuality.HighQuality;
+        g.Clear(Color.White);
+        var rect = new RectangleF(1.5f, 1.5f, Width - 3f, Height - 3f);
         using var path = PanelTheme.Rounded(rect, 10);
         if (Primary)
         {
@@ -95,11 +99,11 @@ internal sealed class RoundedButton : Button
             g.FillPath(fill, path);
             g.DrawPath(pen, path);
         }
-        TextRenderer.DrawText(g, Text, Font, rect,
+        TextRenderer.DrawText(g, Text, Font, Rectangle.Round(rect),
             Primary ? Color.White : PanelTheme.Text,
             TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
         if (Focused)
-            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(rect, -4, -4));
+            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(Rectangle.Round(rect), -4, -4));
     }
 }
 
@@ -119,9 +123,11 @@ internal sealed class FieldPanel : Panel
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        e.Graphics.Clear(Parent?.BackColor ?? Color.White);
-        var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+        e.Graphics.SmoothingMode = SmoothingMode.HighQuality;
+        e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
+        e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
+        e.Graphics.Clear(Color.White);
+        var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
         using var path = PanelTheme.Rounded(rect, 9);
         using var fill = new SolidBrush(Color.White);
         bool focused = ContainsFocus;
