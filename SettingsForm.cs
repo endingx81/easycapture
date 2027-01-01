@@ -8,65 +8,68 @@ using System.Windows.Forms;
 
 namespace EasyCapture;
 
-// tailremote 패널 스타일: 밝은 배경, 둥근 카드, 파란 주요 버튼 (2027-01-01 사용자 지시)
+// clearMax v1.46 확정 기준 (2027-01-01 사용자 지시): 흰 배경, 본문 #1F2937,
+// 보조 #6B7280, 섹션 제목 작은 회색, 네모 모서리(반경 0), 그림자 없음,
+// 흰 카드+옅은 테두리, 주요 버튼 파랑, 일반 버튼 흰색+옅은 테두리,
+// 체크박스 파랑, 입력칸 흰색, 콤보 등 옅은 회색 면 #F4F5F7.
 internal static class PanelTheme
 {
     public static readonly Color Bg = Color.White;
     public static readonly Color Card = Color.White;
-    public static readonly Color Border = Color.FromArgb(0xDD, 0xE1, 0xE8);
-    public static readonly Color Text = Color.FromArgb(0x18, 0x1B, 0x21);
-    public static readonly Color Muted = Color.FromArgb(0x70, 0x76, 0x81);
-    public static readonly Color Accent = Color.FromArgb(0x34, 0x7C, 0xF3);
-    public static readonly Color AccentFrom = Color.FromArgb(0x2D, 0x75, 0xF0);
-    public static readonly Color AccentTo = Color.FromArgb(0x3A, 0x82, 0xF6);
-    public static readonly Color Tint = Color.FromArgb(0xEC, 0xF3, 0xFF);
-    public const int Radius = 14;
+    public static readonly Color Border = Color.FromArgb(0xE5, 0xE7, 0xEB);
+    public static readonly Color BorderHover = Color.FromArgb(0xD1, 0xD5, 0xDB);
+    public static readonly Color Text = Color.FromArgb(0x1F, 0x29, 0x37);
+    public static readonly Color Muted = Color.FromArgb(0x6B, 0x72, 0x80);
+    public static readonly Color Accent = Color.FromArgb(0x25, 0x63, 0xEB);
+    public static readonly Color AccentHover = Color.FromArgb(0x1D, 0x4E, 0xD8);
+    public static readonly Color Surface = Color.FromArgb(0xF4, 0xF5, 0xF7);
+    public static readonly Color Tint = Color.FromArgb(0xEF, 0xF6, 0xFF);
+}
 
-    public static GraphicsPath Rounded(RectangleF r, float radius)
-    {
-        float d = radius * 2;
-        var p = new GraphicsPath();
-        p.AddArc(r.X, r.Y, d, d, 180, 90);
-        p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
-        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
-        p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
-        p.CloseFigure();
-        return p;
-    }
+// 트레이 메뉴도 같은 기준: 흰 배경, 선택 항목만 #F4F5F7, 옅은 테두리.
+internal sealed class MenuColors : ProfessionalColorTable
+{
+    public override Color MenuBorder => PanelTheme.Border;
+    public override Color MenuItemBorder => PanelTheme.Border;
+    public override Color MenuItemSelected => PanelTheme.Surface;
+    public override Color MenuItemSelectedGradientBegin => PanelTheme.Surface;
+    public override Color MenuItemSelectedGradientEnd => PanelTheme.Surface;
+    public override Color MenuItemPressedGradientBegin => PanelTheme.Surface;
+    public override Color MenuItemPressedGradientMiddle => PanelTheme.Surface;
+    public override Color MenuItemPressedGradientEnd => PanelTheme.Surface;
+    public override Color ToolStripDropDownBackground => Color.White;
+    public override Color ImageMarginGradientBegin => Color.White;
+    public override Color ImageMarginGradientMiddle => Color.White;
+    public override Color ImageMarginGradientEnd => Color.White;
+    public override Color CheckBackground => PanelTheme.Tint;
+    public override Color CheckSelectedBackground => PanelTheme.Tint;
+    public override Color CheckPressedBackground => PanelTheme.Tint;
+    public override Color SeparatorDark => PanelTheme.Border;
+    public override Color SeparatorLight => Color.White;
 }
 
 internal sealed class CardPanel : Panel
 {
     public CardPanel()
     {
-        BackColor = PanelTheme.Bg;
+        BackColor = PanelTheme.Card;
         DoubleBuffered = true;
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        e.Graphics.SmoothingMode = SmoothingMode.HighQuality;
-        e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
-        e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
-        var rect = new RectangleF(1.5f, 1.5f, Width - 3.5f, Height - 5f);
-        using (var shadowPath = PanelTheme.Rounded(new RectangleF(rect.X, rect.Y + 2, rect.Width, rect.Height), PanelTheme.Radius))
-        using (var shadow = new SolidBrush(Color.FromArgb(18, 24, 27, 33)))
-            e.Graphics.FillPath(shadow, shadowPath);
-        using (var path = PanelTheme.Rounded(rect, PanelTheme.Radius))
-        using (var fill = new SolidBrush(PanelTheme.Card))
-        using (var pen = new Pen(PanelTheme.Border))
-        {
-            e.Graphics.FillPath(fill, path);
-            e.Graphics.DrawPath(pen, path);
-        }
+        e.Graphics.Clear(PanelTheme.Card);
+        using var pen = new Pen(PanelTheme.Border);
+        e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
         base.OnPaint(e);
     }
 }
 
-internal sealed class RoundedButton : Button
+internal sealed class SquareButton : Button
 {
     public bool Primary { get; set; }
     private bool _hover;
-    public RoundedButton()
+    private bool _down;
+    public SquareButton()
     {
         FlatStyle = FlatStyle.Flat;
         FlatAppearance.BorderSize = 0;
@@ -75,39 +78,108 @@ internal sealed class RoundedButton : Button
         DoubleBuffered = true;
     }
     protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { _hover = false; _down = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnMouseDown(MouseEventArgs e) { _down = true; Invalidate(); base.OnMouseDown(e); }
+    protected override void OnMouseUp(MouseEventArgs e) { _down = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnPaint(PaintEventArgs pevent)
+    {
+        var g = pevent.Graphics;
+        g.Clear(Color.White);
+        var rect = new Rectangle(0, 0, Width - 1, Height - 1);
+        Color fill = Primary
+            ? (_down || _hover ? PanelTheme.AccentHover : PanelTheme.Accent)
+            : (_down ? PanelTheme.Tint : _hover ? PanelTheme.Surface : Color.White);
+        using (var brush = new SolidBrush(fill))
+            g.FillRectangle(brush, 0, 0, Width, Height);
+        if (!Primary)
+        {
+            using var pen = new Pen(_hover ? PanelTheme.BorderHover : PanelTheme.Border);
+            g.DrawRectangle(pen, rect);
+        }
+        TextRenderer.DrawText(g, Text, Font, new Rectangle(0, 0, Width, Height),
+            Primary ? Color.White : PanelTheme.Text,
+            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        if (Focused)
+            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(rect, -3, -3));
+    }
+}
+
+// 파란 체크박스 (네모 박스, 체크 시 파랑 채움 + 흰 체크). 클릭 영역은 기존과 동일.
+internal sealed class BlueCheckBox : CheckBox
+{
+    private bool _hover;
+    public BlueCheckBox()
+    {
+        FlatStyle = FlatStyle.Flat;
+        FlatAppearance.BorderSize = 0;
+        UseVisualStyleBackColor = false;
+        BackColor = Color.White;
+        Cursor = Cursors.Hand;
+        DoubleBuffered = true;
+    }
+    protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
     protected override void OnMouseLeave(EventArgs e) { _hover = false; Invalidate(); base.OnMouseLeave(e); }
+    protected override void OnCheckedChanged(EventArgs e) { Invalidate(); base.OnCheckedChanged(e); }
     protected override void OnPaint(PaintEventArgs pevent)
     {
         var g = pevent.Graphics;
         g.SmoothingMode = SmoothingMode.HighQuality;
-        g.PixelOffsetMode = PixelOffsetMode.Half;
-        g.CompositingQuality = CompositingQuality.HighQuality;
         g.Clear(Color.White);
-        var rect = new RectangleF(1.5f, 1.5f, Width - 3f, Height - 3f);
-        using var path = PanelTheme.Rounded(rect, 10);
-        if (Primary)
+        const int box = 16;
+        int boxY = Math.Max(0, (Height - box) / 2);
+        var boxRect = new Rectangle(1, boxY, box - 1, box - 1);
+        using (var fill = new SolidBrush(Checked ? PanelTheme.Accent : Color.White))
+            g.FillRectangle(fill, boxRect);
+        using (var pen = new Pen(Checked ? PanelTheme.Accent
+                   : _hover ? Color.FromArgb(0x9C, 0xA3, 0xAF) : PanelTheme.BorderHover))
+            g.DrawRectangle(pen, boxRect);
+        if (Checked)
         {
-            using var brush = new LinearGradientBrush(rect,
-                _hover ? PanelTheme.AccentTo : PanelTheme.AccentFrom,
-                _hover ? PanelTheme.AccentFrom : PanelTheme.AccentTo, 0f);
-            g.FillPath(brush, path);
+            using var checkPen = new Pen(Color.White, 2f);
+            g.DrawLines(checkPen, new[]
+            {
+                new PointF(4.5f, boxY + 8.5f),
+                new PointF(7.5f, boxY + 11.5f),
+                new PointF(12.5f, boxY + 4.5f),
+            });
         }
-        else
-        {
-            using var fill = new SolidBrush(_hover ? PanelTheme.Tint : Color.White);
-            using var pen = new Pen(PanelTheme.Border);
-            g.FillPath(fill, path);
-            g.DrawPath(pen, path);
-        }
-        TextRenderer.DrawText(g, Text, Font, Rectangle.Round(rect),
-            Primary ? Color.White : PanelTheme.Text,
-            TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+        var textRect = new Rectangle(box + 8, 0, Math.Max(0, Width - box - 8), Height);
+        TextRenderer.DrawText(g, Text, Font, textRect,
+            Enabled ? PanelTheme.Text : PanelTheme.Muted,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
         if (Focused)
-            ControlPaint.DrawFocusRectangle(g, Rectangle.Inflate(Rectangle.Round(rect), -4, -4));
+            ControlPaint.DrawFocusRectangle(g, textRect);
     }
 }
 
-// 둥근 테두리 입력 칸 (안에 BorderStyle=None 컨트롤을 넣는다)
+// 콤보 드롭다운: 흰 배경, 선택/호버 항목만 #F4F5F7 (시스템 파란 선택 대체).
+internal sealed class FlatComboBox : ComboBox
+{
+    public FlatComboBox()
+    {
+        DrawMode = DrawMode.OwnerDrawFixed;
+        ItemHeight = 24;
+        IntegralHeight = false;
+        DropDownHeight = 96;
+        DoubleBuffered = true;
+    }
+    protected override void OnDrawItem(DrawItemEventArgs e)
+    {
+        if (e.Index < 0) return;
+        var g = e.Graphics;
+        bool selected = (e.State & DrawItemState.Selected) != 0;
+        bool edit = (e.State & DrawItemState.ComboBoxEdit) != 0;
+        using (var bg = new SolidBrush(selected && !edit ? PanelTheme.Surface : Color.White))
+            g.FillRectangle(bg, e.Bounds);
+        string text = GetItemText(Items[e.Index]) ?? "";
+        var textRect = new Rectangle(e.Bounds.X + 4, e.Bounds.Y,
+            Math.Max(0, e.Bounds.Width - 4), e.Bounds.Height);
+        TextRenderer.DrawText(g, text, Font, textRect, PanelTheme.Text,
+            TextFormatFlags.Left | TextFormatFlags.VerticalCenter);
+    }
+}
+
+// 네모 테두리 입력 칸 (안에 BorderStyle=None 컨트롤을 넣는다)
 internal sealed class FieldPanel : Panel
 {
     public FieldPanel(Control inner)
@@ -118,25 +190,19 @@ internal sealed class FieldPanel : Panel
         inner.Location = new Point(10, 7);
         inner.Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top;
         Controls.Add(inner);
+        inner.GotFocus += (_, _) => Invalidate();
+        inner.LostFocus += (_, _) => Invalidate();
         Resize += (_, _) => inner.Width = Math.Max(10, Width - 20);
         Click += (_, _) => inner.Focus();
     }
     protected override void OnPaint(PaintEventArgs e)
     {
-        e.Graphics.SmoothingMode = SmoothingMode.HighQuality;
-        e.Graphics.PixelOffsetMode = PixelOffsetMode.Half;
-        e.Graphics.CompositingQuality = CompositingQuality.HighQuality;
         e.Graphics.Clear(Color.White);
-        var rect = new RectangleF(0.5f, 0.5f, Width - 1f, Height - 1f);
-        using var path = PanelTheme.Rounded(rect, 9);
-        using var fill = new SolidBrush(Color.White);
         bool focused = ContainsFocus;
-        using var pen = new Pen(focused ? PanelTheme.Accent : PanelTheme.Border, focused ? 1.6f : 1f);
-        e.Graphics.FillPath(fill, path);
-        e.Graphics.DrawPath(pen, path);
+        using var pen = new Pen(focused ? PanelTheme.Accent : PanelTheme.Border);
+        e.Graphics.DrawRectangle(pen, 0, 0, Width - 1, Height - 1);
         base.OnPaint(e);
     }
-    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
 }
 
 internal static class ControlExt
@@ -154,12 +220,12 @@ internal sealed class SettingsForm : Form
     private readonly Action<AppSettings> _onSave;
 
     private readonly TextBox _folderBox = new();
-    private readonly ComboBox _formatBox = new();
+    private readonly FlatComboBox _formatBox = new();
     private readonly TextBox _patternBox = new();
-    private readonly CheckBox _clipboardCheck = new();
-    private readonly CheckBox _notifyCheck = new();
-    private readonly CheckBox _startupCheck = new();
-    private readonly CheckBox _autoUpdateCheck = new();
+    private readonly BlueCheckBox _clipboardCheck = new();
+    private readonly BlueCheckBox _notifyCheck = new();
+    private readonly BlueCheckBox _startupCheck = new();
+    private readonly BlueCheckBox _autoUpdateCheck = new();
     private readonly Dictionary<CaptureMode, TextBox> _hotkeyBoxes = new();
     private readonly Dictionary<CaptureMode, RadioButton> _defaultModeRadios = new();
     private readonly TextBox _defaultHotkeyBox = new();
@@ -182,11 +248,11 @@ internal sealed class SettingsForm : Form
     }
 
     private static Label CardTitle(string text, int w)
-        => MakeLabel(text, 18, 12, w, 24, 10.5f, true);
+        => MakeLabel(text, 18, 12, w, 24, 9f, true, PanelTheme.Muted);
 
-    private static RoundedButton MakeButton(string text, int x, int y, int w, int h = 34, bool primary = false)
+    private static SquareButton MakeButton(string text, int x, int y, int w, int h = 34, bool primary = false)
     {
-        return new RoundedButton
+        return new SquareButton
         {
             Text = text,
             Location = new Point(x, y),
@@ -202,6 +268,8 @@ internal sealed class SettingsForm : Form
         inner.Width = w - 20;
         inner.Font = new Font("Segoe UI", 9.5f);
         inner.ForeColor = PanelTheme.Text;
+        // 입력 글자 세로 가운데: 폰트 적용 후 실제 높이로 다시 맞춘다.
+        inner.Location = new Point(10, Math.Max(0, (h - inner.Height) / 2));
         return f;
     }
 
@@ -261,7 +329,7 @@ internal sealed class SettingsForm : Form
         _formatBox.SelectedItem =
             string.Equals(_working.Format, "JPG", StringComparison.OrdinalIgnoreCase) ? "JPG" : "PNG";
         var formatField = MakeField(_formatBox, 104, 88, 94);
-        _formatBox.Location = new Point(8, 6);
+        _formatBox.Location = new Point(8, Math.Max(0, (34 - _formatBox.Height) / 2));
         card1.Controls.Add(formatField);
 
         card1.Controls.Add(MakeLabel("파일명 패턴", 214, 88, 84, 34, 9.5f, false, PanelTheme.Muted));
@@ -275,7 +343,7 @@ internal sealed class SettingsForm : Form
         // 카드 2: 동작 (체크박스 2열)
         var card2 = new CardPanel { Location = new Point(pad, y), Size = new Size(cardW, 128) };
         card2.Controls.Add(CardTitle("동작", 60));
-        void StyleCheck(CheckBox cb, string text, bool value, int cx, int cy, int cw)
+        void StyleCheck(BlueCheckBox cb, string text, bool value, int cx, int cy, int cw)
         {
             cb.Text = text;
             cb.Checked = value;
@@ -283,7 +351,7 @@ internal sealed class SettingsForm : Form
             cb.Size = new Size(cw, 30);
             cb.Font = new Font("Segoe UI", 9.5f);
             cb.ForeColor = PanelTheme.Text;
-            cb.BackColor = Color.Transparent;
+            cb.BackColor = Color.White;
             cb.Cursor = Cursors.Hand;
             card2.Controls.Add(cb);
         }
@@ -316,7 +384,11 @@ internal sealed class SettingsForm : Form
                 Cursor = Cursors.Hand,
             };
             radio.FlatAppearance.BorderColor = PanelTheme.Border;
+            radio.FlatAppearance.BorderSize = 1;
             radio.FlatAppearance.CheckedBackColor = PanelTheme.Tint;
+            radio.FlatAppearance.MouseOverBackColor = PanelTheme.Surface;
+            radio.FlatAppearance.MouseDownBackColor = PanelTheme.Tint;
+            radio.UseVisualStyleBackColor = false;
             void RefreshPill()
             {
                 radio.BackColor = radio.Checked ? PanelTheme.Tint : Color.White;
@@ -389,7 +461,7 @@ internal sealed class SettingsForm : Form
         Controls.Add(card4);
         y += 140 + 10;
 
-        _statusLabel.ForeColor = Color.FromArgb(183, 28, 28);
+        _statusLabel.ForeColor = Color.FromArgb(0xB9, 0x1C, 0x1C);
         _statusLabel.Location = new Point(pad + 2, y);
         _statusLabel.Size = new Size(cardW - 4, 20);
         _statusLabel.Font = new Font("Segoe UI", 9f);

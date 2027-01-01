@@ -197,7 +197,13 @@ internal sealed class TrayContext : ApplicationContext
 
     private ContextMenuStrip BuildMenu()
     {
-        var menu = new ContextMenuStrip();
+        var menu = new ContextMenuStrip
+        {
+            BackColor = Color.White,
+            ForeColor = PanelTheme.Text,
+            Font = new Font("Segoe UI", 9.5f),
+            Renderer = new ToolStripProfessionalRenderer(new MenuColors()),
+        };
         // 기본 캡처 (체크된 방식 + 기본 단축키)
         _defaultCaptureItem = new ToolStripMenuItem();
         _defaultCaptureItem.Click += (_, _) => CaptureWithDelay(_settings.GetDefaultMode());

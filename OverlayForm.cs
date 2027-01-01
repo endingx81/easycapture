@@ -22,8 +22,8 @@ internal sealed class OverlayForm : Form
     public Rectangle SelectedScreenRectangle { get; private set; }
     public WindowInfo? PickedWindow { get; private set; }
 
-    private static readonly Color Accent = Color.FromArgb(14, 155, 181); // 청록
-    private static readonly Color AccentDark = Color.FromArgb(21, 101, 192); // 파랑
+    private static readonly Color Accent = Color.FromArgb(0x25, 0x63, 0xEB); // 파랑 (clearMax 기준)
+    private static readonly Color AccentDark = Color.FromArgb(0x1D, 0x4E, 0xD8); // 진한 파랑
 
     public OverlayForm(CaptureMode mode, Bitmap screenshot, Rectangle virtualBounds,
         List<WindowInfo>? windows = null)
@@ -111,7 +111,7 @@ internal sealed class OverlayForm : Form
         // 주 모니터가 아닌 곳에 가상 화면이 시작될 수 있어 화면 중앙 상단에 둔다.
         float x = (Width - size.Width) / 2f;
         var rect = new RectangleF(x - 14, 18, size.Width + 28, size.Height + 14);
-        using (var bg = new SolidBrush(Color.FromArgb(210, 20, 30, 40)))
+        using (var bg = new SolidBrush(Color.FromArgb(210, 0x1F, 0x29, 0x37)))
             g.FillRectangle(bg, rect);
         g.DrawString(text, font, Brushes.White, rect.X + 14, rect.Y + 7);
     }
